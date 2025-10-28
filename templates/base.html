@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" x-data>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>DocuVault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-indigo-900 to-black text-slate-100 min-h-screen">
+  <header class="py-6">
+    <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-gradient-to-br from-cyan-400 to-indigo-600 rounded-xl shadow-lg flex items-center justify-center text-black font-bold">DV</div>
+        <div>
+          <h1 class="text-2xl font-semibold">DocuVault</h1>
+          <p class="text-sm text-slate-400">Secure legal document vault</p>
+        </div>
+      </div>
+      <nav class="flex items-center gap-4">
+        {% if current_user.is_authenticated %}
+          <div class="text-sm text-slate-300">{{ current_user.email }}</div>
+          <a href="{{ url_for('recycle_bin') }}" class="px-3 py-2 rounded-md bg-white/5 hover:bg-white/10">Recycle Bin</a>
+          <a href="{{ url_for('logout') }}" class="px-3 py-2 rounded-md bg-red-600/30 hover:bg-red-600/40">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="px-3 py-2 rounded-md bg-white/5 hover:bg-white/10">Login</a>
+          <a href="{{ url_for('register') }}" class="px-3 py-2 rounded-md bg-white/5 hover:bg-white/10">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-2 mb-4">
+        {% for cat, msg in messages %}
+          <div class="animate__animated animate__fadeInDown px-4 py-2 rounded-md {{ 'bg-green-600' if cat=='success' else 'bg-red-700' }}">{{ msg }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

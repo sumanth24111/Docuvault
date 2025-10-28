@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="col-span-1 md:col-span-1">
+    <div class="bg-white/5 rounded-2xl p-4 backdrop-blur-md shadow-lg animate__animated animate__fadeInLeft">
+      <h2 class="text-lg font-semibold mb-2">Upload Document</h2>
+      <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="space-y-3">
+        <input type="file" name="file" class="text-sm w-full" required/>
+        <button class="w-full py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-indigo-600 text-black font-semibold hover:scale-105 transition transform">Upload</button>
+      </form>
+      <p class="text-xs text-slate-400 mt-3">Files are encrypted at rest. Share links are password-protected.</p>
+    </div>
+  </div>
+  <div class="col-span-2">
+    <div class="bg-white/3 rounded-2xl p-4 backdrop-blur-md shadow-lg animate__animated animate__fadeInRight">
+      <h2 class="text-lg font-semibold mb-4">Your Documents</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {% for d in docs %}
+        <div class="file-card p-4 rounded-xl bg-gradient-to-br from-white/3 to-white/6 border border-white/5 hover:scale-105 transition transform">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm text-slate-300">{{ d.filename }}</div>
+              <div class="text-xs text-slate-500 mt-1">Uploaded {{ d.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="{{ url_for('download', doc_id=d.id) }}" class="px-3 py-1 rounded-md bg-white/5 hover:bg-white/10">Download</a>
+              <button class="px-3 py-1 rounded-md bg-indigo-600/80 hover:scale-105 share-btn" data-doc-id="{{ d.id }}">Share</button>
+              <form action="{{ url_for('delete', doc_id=d.id) }}" method="post" class="inline" onsubmit="return confirm('Move to Recycle Bin?')">
+                <button class="px-3 py-1 rounded-md bg-red-600/80 hover:scale-105">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-span-full text-slate-400">No documents yet. Upload one to get started.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div id="share-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/60" id="share-backdrop"></div>
+  <div class="bg-black/80 rounded-2xl p-6 max-w-md mx-auto z-10 backdrop-blur-md text-white">
+    <h3 class="text-lg font-semibold mb-3">Create Share Link</h3>
+    <div class="space-y-3">
+      <input id="share-password" type="password" placeholder="Password for recipients" class="w-full p-2 rounded-md bg-white/5 text-white"/>
+      <input id="share-expires" type="number" value="3600" class="w-full p-2 rounded-md bg-white/5 text-white"/>
+      <div class="flex gap-2">
+        <button id="share-create" class="flex-1 py-2 rounded-md bg-gradient-to-r from-cyan-400 to-indigo-600 text-black">Create</button>
+        <button id="share-cancel" class="flex-1 py-2 rounded-md bg-white/5">Cancel</button>
+      </div>
+      <div id="share-result" class="mt-2 p-3 rounded-md bg-white/5 hidden text-xs">
+        <div class="text-xs text-slate-300">Share link</div>
+        <div class="flex items-center gap-2">
+          <a id="share-link" href="#" class="text-sm break-all text-cyan-200"></a>
+          <button id="share-copy" class="px-2 py-1 rounded-md bg-white/6">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let currentDocId = null;
+  const modal = document.getElementById('share-modal');
+  const backdrop = document.getElementById('share-backdrop');
+  const createBtn = document.getElementById('share-create');
+  const cancelBtn = document.getElementById('share-cancel');
+  const result = document.getElementById('share-result');
+  const linkEl = document.getElementById('share-link');
+  const copyBtn = document.getElementById('share-copy');
+
+  document.querySelectorAll('.share-btn').forEach(b => {
+    b.addEventListener('click', ()=>{
+      currentDocId = b.getAttribute('data-doc-id');
+      result.classList.add('hidden'); linkEl.textContent = '';
+      modal.classList.remove('hidden');
+    });
+  });
+  const close = ()=> modal.classList.add('hidden');
+  backdrop.addEventListener('click', close); cancelBtn.addEventListener('click', close);
+
+  createBtn.addEventListener('click', async ()=>{
+    const pw = document.getElementById('share-password').value || '';
+    const exp = document.getElementById('share-expires').value || 3600;
+    try{
+      const fd = new FormData(); fd.append('password', pw); fd.append('expires', exp);
+      const res = await fetch(`/generate_share/${currentDocId}`, { method: 'POST', body: fd });
+      const j = await res.json();
+      if(j.ok){ result.classList.remove('hidden'); linkEl.href = j.share_url; linkEl.textContent = j.share_url; }
+      else { alert('Unable to create share'); }
+    }catch(e){ alert('Network error'); }
+  });
+
+  copyBtn.addEventListener('click', ()=>{
+    if(!linkEl.textContent) return; navigator.clipboard.writeText(linkEl.textContent).then(()=>{ alert('Copied to clipboard'); });
+  });
+})();
+</script>
+{% endblock %}

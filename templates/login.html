@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto mt-8">
+  <div class="bg-white/5 rounded-2xl p-6 backdrop-blur-md shadow-lg animate__animated animate__fadeInUp">
+    <h2 class="text-2xl font-semibold mb-4">Welcome back</h2>
+    <form method="post" class="space-y-3">
+      <input name="email" type="email" placeholder="Email" class="w-full p-2 rounded-md bg-white/5" required/>
+      <input name="password" type="password" placeholder="Password" class="w-full p-2 rounded-md bg-white/5" required/>
+      <button class="w-full py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-indigo-600 text-black">Login</button>
+    </form>
+    <div class="text-sm text-slate-400 mt-3">Forgot your password? <a href="{{ url_for('forgot') }}" class="text-cyan-300">Reset here</a></div>
+  </div>
+</div>
+{% endblock %}

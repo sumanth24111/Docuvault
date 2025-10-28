@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-white/3 rounded-2xl p-4 backdrop-blur-md">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold">Recycle Bin (Retention: {{ retention_days }} days)</h2>
+    <a href="{{ url_for('index') }}" class="px-4 py-2 rounded-md bg-cyan-500 hover:bg-cyan-600 text-black">🏠 Back to Dashboard</a>
+  </div>
+  <div class="space-y-3">
+    {% for d in docs %}
+    <div class="p-3 rounded-md bg-white/5 flex items-center justify-between">
+      <div>
+        <div class="text-sm">{{ d.filename }}</div>
+        <div class="text-xs text-slate-400">Deleted {{ d.deleted_at.strftime('%Y-%m-%d %H:%M') if d.deleted_at else '-' }}</div>
+      </div>
+      <div class="flex gap-2">
+        <form action="{{ url_for('recycle_restore', doc_id=d.id) }}" method="post"><button class="px-3 py-1 rounded-md bg-green-600/80">Restore</button></form>
+        <form action="{{ url_for('recycle_permanent_delete', doc_id=d.id) }}" method="post" onsubmit="return confirm('Permanently delete?')"><button class="px-3 py-1 rounded-md bg-red-600/80">Delete Forever</button></form>
+      </div>
+    </div>
+    {% else %}
+    <div class="text-slate-400">Recycle Bin is empty.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
